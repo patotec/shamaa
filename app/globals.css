@@ -1,0 +1,93 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Slate Blue theme */
+    --background: 236 18% 14%; /* #1e1f2b */
+    --foreground: 0 0% 100%;
+    
+    --card: 236 18% 18%; /* #262837 */
+    --card-foreground: 0 0% 100%;
+    
+    --popover: 236 18% 18%;
+    --popover-foreground: 0 0% 100%;
+    
+    --primary: 341 90% 64%; /* Neon Pink */
+    --primary-foreground: 0 0% 100%;
+    
+    --secondary: 198 90% 54%; /* Neon Cyan */
+    --secondary-foreground: 0 0% 100%;
+    
+    --muted: 236 18% 22%;
+    --muted-foreground: 215 20% 65%;
+    
+    --accent: 31 97% 55%; /* Neon Orange */
+    --accent-foreground: 0 0% 100%;
+    
+    --border: 236 18% 25%;
+    --input: 236 18% 22%;
+    --ring: 341 90% 64%;
+    --radius: 1rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@layer utilities {
+  .glass-panel {
+    @apply bg-[#262837] border border-white/5 shadow-xl rounded-2xl;
+  }
+  .glass-panel-hover {
+    @apply hover:bg-[#2b2d3d] hover:border-white/10 transition-all duration-300;
+  }
+  
+  .gradient-pink-orange {
+    @apply bg-gradient-to-r from-pink-500 to-orange-400 shadow-[0_0_20px_rgba(236,72,153,0.4)];
+  }
+  
+  .gradient-cyan-blue {
+    @apply bg-gradient-to-r from-cyan-400 to-blue-600 shadow-[0_0_20px_rgba(34,211,238,0.4)];
+  }
+  
+  .btn-premium {
+    @apply relative overflow-hidden text-white font-bold transition-all hover:scale-[1.02] active:scale-[0.98];
+  }
+
+  .number-cell {
+    @apply aspect-square rounded-xl flex items-center justify-center text-sm font-semibold cursor-pointer transition-all duration-300 select-none bg-[#1e1f2b] border border-white/10;
+  }
+  .glow-active {
+    @apply bg-pink-500 border-pink-400 text-white;
+    box-shadow: 0 0 25px rgba(236, 72, 153, 0.6);
+  }
+  .glow-green {
+    box-shadow: 0 0 25px rgba(34, 197, 94, 0.5);
+  }
+}
+
+/* Base animations */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-15px); }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+  animation: float 6s ease-in-out 3s infinite;
+}
