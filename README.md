@@ -1,9 +1,7 @@
 # Shamaa Lottery
 
 **Shamaa Lottery** is a full-stack online lottery, instant-win gaming, and offline-to-online **Local Vendor Shop POS** platform. It combines a provably fair **6/49 lottery draw engine**, server-authoritative instant casino games, self-custody **USDT (TRC-20)** crypto deposits, and a **Nigerian Naira (₦ / NGN) walk-in vendor distribution network** where players without smartphones or internet can play with cash and receive verifiable printed QR tickets.
-
 ---
-
 ## Key Features
 
 ### 1. Provably Fair 6/49 Lottery
