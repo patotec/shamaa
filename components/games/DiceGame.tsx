@@ -1,9 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { playDice, gameErrorMessage } from '@/lib/api/casino';
-import { Dices, ShieldCheck, Trophy, Zap, RotateCcw } from 'lucide-react';
+import { Dices, ShieldCheck, Wallet } from 'lucide-react';
 import { toast } from 'sonner';
 
 export function DiceGame() {
@@ -14,8 +14,15 @@ export function DiceGame() {
   const [rolling, setRolling] = useState(false);
   const [lastRoll, setLastRoll] = useState<number | null>(null);
   const [isWin, setIsWin] = useState<boolean | null>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const walletBalance = parseFloat(profile?.wallet?.balance_usd || '0.00');
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
 
   // Win chance & multiplier PREVIEW only — the authoritative multiplier/payout
   // is decided by the server (mirrors game_engine.dice_multiplier: 0.97 / chance).
@@ -38,7 +45,7 @@ export function DiceGame() {
       const result = await playDice(betAmount, Math.round(targetNumber), rollType);
 
       // Brief suspense before revealing the server-decided roll.
-      setTimeout(async () => {
+      timerRef.current = setTimeout(async () => {
         const roll = parseFloat(result.roll);
         setLastRoll(roll);
         setIsWin(result.won);
@@ -73,9 +80,15 @@ export function DiceGame() {
           </div>
         </div>
 
-        <div className="flex items-center gap-3 bg-[#090C1F] border border-[#2A3166] px-4 py-2 rounded-2xl">
-          <ShieldCheck className="w-4 h-4 text-emerald-400" />
-          <span className="text-xs text-gray-300 font-bold">SHA-256 Verified</span>
+        <div className="flex items-center gap-3 flex-wrap">
+          <div className="flex items-center gap-2 bg-[#090C1F] border border-emerald-500/30 px-4 py-2 rounded-2xl">
+            <Wallet className="w-4 h-4 text-emerald-400" />
+            <span className="text-xs text-emerald-400 font-black tabular-nums">${walletBalance.toFixed(2)}</span>
+          </div>
+          <div className="flex items-center gap-2 bg-[#090C1F] border border-[#2A3166] px-4 py-2 rounded-2xl">
+            <ShieldCheck className="w-4 h-4 text-emerald-400" />
+            <span className="text-xs text-gray-300 font-bold">SHA-256 Verified</span>
+          </div>
         </div>
       </div>
 

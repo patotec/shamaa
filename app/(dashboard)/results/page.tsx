@@ -59,9 +59,9 @@ export default function ResultsPage() {
           <h2 className="text-sm font-semibold text-yellow-400 uppercase tracking-wide mb-4">Next Draw</h2>
           {activeDraw ? (
             <div className="space-y-4">
-              <DrawCountdown />
+              <DrawCountdown targetTime={activeDraw.scheduled_draw_at} />
               <p className="text-xs text-gray-500">
-                Draw #{String(activeDraw.id).padStart(8, '0')} • {activeDraw.draw_type} draw
+                {activeDraw.title ? `${activeDraw.title} • ` : ''}Draw #{String(activeDraw.id).padStart(8, '0')} • {activeDraw.draw_type} draw
               </p>
             </div>
           ) : (
@@ -99,7 +99,7 @@ export default function ResultsPage() {
               <div key={i} className="rounded-xl border border-white/8 p-4 animate-pulse flex items-center gap-4">
                 <div className="h-4 bg-white/10 rounded w-32" />
                 <div className="flex gap-2 flex-1">
-                  {Array.from({ length: 4 }).map((_, j) => (
+                  {Array.from({ length: 6 }).map((_, j) => (
                     <div key={j} className="w-10 h-10 rounded-full bg-white/10" />
                   ))}
                 </div>
@@ -129,7 +129,7 @@ export default function ResultsPage() {
                   <div>
                     <p className="text-xs font-medium text-white">
                       {idx === 0 && <span className="text-yellow-400 mr-1">Latest</span>}
-                      Draw #{String(draw.id).padStart(8, '0')}
+                      {draw.title ? `${draw.title} · ` : ''}Draw #{String(draw.id).padStart(8, '0')}
                     </p>
                     <p className="text-xs text-gray-500" suppressHydrationWarning>
                       {draw.drawn_at

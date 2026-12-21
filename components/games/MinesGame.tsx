@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { startMines, revealMine, cashoutMines, gameErrorMessage } from '@/lib/api/casino';
-import { Bomb, Gem, ShieldCheck, Trophy, RotateCcw, DollarSign } from 'lucide-react';
+import { Bomb, Gem, ShieldCheck, Wallet } from 'lucide-react';
 import { toast } from 'sonner';
 
 interface Tile {
@@ -132,9 +132,15 @@ export function MinesGame() {
           </div>
         </div>
 
-        <div className="flex items-center gap-3 bg-[#090C1F] border border-[#2A3166] px-4 py-2 rounded-2xl">
-          <ShieldCheck className="w-4 h-4 text-emerald-400" />
-          <span className="text-xs text-gray-300 font-bold">Provably Fair Grid</span>
+        <div className="flex items-center gap-3 flex-wrap">
+          <div className="flex items-center gap-2 bg-[#090C1F] border border-emerald-500/30 px-4 py-2 rounded-2xl">
+            <Wallet className="w-4 h-4 text-emerald-400" />
+            <span className="text-xs text-emerald-400 font-black tabular-nums">${walletBalance.toFixed(2)}</span>
+          </div>
+          <div className="flex items-center gap-2 bg-[#090C1F] border border-[#2A3166] px-4 py-2 rounded-2xl">
+            <ShieldCheck className="w-4 h-4 text-emerald-400" />
+            <span className="text-xs text-gray-300 font-bold">Provably Fair Grid</span>
+          </div>
         </div>
       </div>
 

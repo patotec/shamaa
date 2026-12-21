@@ -9,9 +9,9 @@ interface DrawCountdownProps {
 
 function getTimeUntilNext(targetTime?: string | null) {
   if (targetTime) {
-    const diff = new Date(targetTime).getTime() - Date.now();
-    if (diff > 0) {
-      return diff;
+    const targetMs = new Date(targetTime).getTime();
+    if (!Number.isNaN(targetMs)) {
+      return Math.max(0, targetMs - Date.now());
     }
   }
   const now = new Date();
@@ -22,20 +22,20 @@ function getTimeUntilNext(targetTime?: string | null) {
 }
 
 export function DrawCountdown({ targetTime }: DrawCountdownProps) {
-  const [remaining, setRemaining] = useState(getTimeUntilNext(targetTime));
+  const [remaining, setRemaining] = useState<number | null>(null);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setRemaining(getTimeUntilNext(targetTime));
-    }, 1000);
+    const update = () => setRemaining(getTimeUntilNext(targetTime));
+    update();
+    const interval = setInterval(update, 1000);
     return () => clearInterval(interval);
   }, [targetTime]);
 
-  const hours = Math.floor(remaining / 3600000);
-  const minutes = Math.floor((remaining % 3600000) / 60000);
-  const seconds = Math.floor((remaining % 60000) / 1000);
+  const hours = remaining !== null ? Math.floor(remaining / 3600000) : null;
+  const minutes = remaining !== null ? Math.floor((remaining % 3600000) / 60000) : null;
+  const seconds = remaining !== null ? Math.floor((remaining % 60000) / 1000) : null;
 
-  const pad = (n: number) => String(n).padStart(2, '0');
+  const pad = (n: number | null) => (n === null ? '--' : String(n).padStart(2, '0'));
 
   return (
     <div className="flex items-center gap-3">
@@ -48,10 +48,10 @@ export function DrawCountdown({ targetTime }: DrawCountdownProps) {
         ].map(({ value, label }, idx) => (
           <div key={label} className="flex items-center gap-1">
             <div className="text-center">
-              <div className="text-2xl font-mono font-bold text-white tabular-nums w-12 bg-white/10 rounded-lg py-1 text-center">
+              <div className="text-2xl font-mono font-bold text-white tabular-nums min-w-[3rem] px-1.5 bg-white/10 rounded-lg py-1 text-center">
                 {value}
               </div>
-              <div className="text-[10px] text-gray-500 mt-0.5">{label}</div>
+              <div className="text-[10px] text-white/70 mt-0.5">{label}</div>
             </div>
             {idx < 2 && <span className="text-yellow-400 font-bold text-xl mb-4">:</span>}
           </div>

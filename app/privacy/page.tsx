@@ -216,7 +216,7 @@ export default function PrivacyPolicyPage() {
                   <strong>Method 1 (In-App):</strong> Navigate to your <em>Account & Settings</em> tab in the app, or use the Contact/Help section to submit an account closure request.
                 </li>
                 <li>
-                  <strong>Method 2 (Email Request):</strong> Send an email from your registered email address to <a href="mailto:support@shamaa.site" className="text-yellow-400 underline font-semibold">support@shamaa.site</a> with the subject line <em>"Data Deletion Request"</em> and include your username.
+                  <strong>Method 2 (Email Request):</strong> Send an email from your registered email address to <a href="mailto:support@shamaa.site" className="text-yellow-400 underline font-semibold">support@shamaa.site</a> with the subject line <em>&ldquo;Data Deletion Request&rdquo;</em> and include your username.
                 </li>
               </ol>
               <p className="text-xs text-gray-400 border-t border-[#2A3166]/60 pt-3">

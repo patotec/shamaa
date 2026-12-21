@@ -13,6 +13,7 @@ const LANE_W = ROAD_W / 3;
 const ROAD_X = (W - ROAD_W) / 2;
 const CAR_W = 40;
 const CAR_H = 70;
+const PLAYER_Y = H - CAR_H - 20;
 
 interface Obstacle {
   x: number;
@@ -32,7 +33,6 @@ export function DrivingGame() {
   const keysRef = useRef<Set<string>>(new Set());
 
   const playerX = useRef(W / 2 - CAR_W / 2);
-  const playerY = H - CAR_H - 20;
   const obstacles = useRef<Obstacle[]>([]);
   const scoreRef = useRef(0);
   const speedRef = useRef(3);
@@ -108,7 +108,7 @@ export function DrivingGame() {
       drawCar(ctx, obs.x, obs.y, obs.color, false);
     });
 
-    drawCar(ctx, playerX.current, playerY, '#22c55e', true);
+    drawCar(ctx, playerX.current, PLAYER_Y, '#22c55e', true);
 
     ctx.fillStyle = 'rgba(0,0,0,0.5)';
     ctx.fillRect(10, 10, 130, 40);
@@ -125,7 +125,7 @@ export function DrivingGame() {
 
   const checkCollision = useCallback(() => {
     const px = playerX.current;
-    const py = playerY;
+    const py = PLAYER_Y;
     return obstacles.current.some(
       (obs) =>
         px < obs.x + obs.w - 4 &&
@@ -150,6 +150,8 @@ export function DrivingGame() {
       } catch { /* ignore */ }
     }
   }, [highScore]);
+
+  const gameLoopRef = useRef<() => void>(() => {});
 
   const gameLoop = useCallback(() => {
     if (!gameRunning.current) return;
@@ -188,8 +190,12 @@ export function DrivingGame() {
 
     setScore(Math.floor(scoreRef.current));
     draw();
-    animRef.current = requestAnimationFrame(gameLoop);
+    animRef.current = requestAnimationFrame(() => gameLoopRef.current());
   }, [draw, checkCollision, endGame]);
+
+  useEffect(() => {
+    gameLoopRef.current = gameLoop;
+  }, [gameLoop]);
 
   const startGame = useCallback(() => {
     playerX.current = W / 2 - CAR_W / 2;

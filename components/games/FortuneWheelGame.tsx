@@ -1,9 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { playWheel, gameErrorMessage } from '@/lib/api/casino';
-import { RotateCcw, Trophy, Zap, ShieldCheck, DollarSign } from 'lucide-react';
+import { RotateCcw, Trophy, Zap, ShieldCheck, Wallet } from 'lucide-react';
 import { toast } from 'sonner';
 
 // These slots MUST mirror game_engine.WHEEL_SLOTS on the server, in order, so
@@ -26,8 +26,15 @@ export function FortuneWheelGame() {
   const [rotation, setRotation] = useState(0);
   const [betAmount, setBetAmount] = useState(5.0);
   const [lastWin, setLastWin] = useState<number | null>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const walletBalance = parseFloat(profile?.wallet?.balance_usd || '0.00');
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
 
   const spinWheel = async () => {
     if (betAmount <= 0) return;
@@ -53,7 +60,7 @@ export function FortuneWheelGame() {
       const newRotation = base + 360 * 5 + pointerOffset;
       setRotation(newRotation);
 
-      setTimeout(async () => {
+      timerRef.current = setTimeout(async () => {
         setSpinning(false);
         const payout = parseFloat(result.payout);
         setLastWin(payout);
@@ -87,9 +94,15 @@ export function FortuneWheelGame() {
           </div>
         </div>
 
-        <div className="flex items-center gap-3 bg-[#090C1F] border border-[#2A3166] px-4 py-2 rounded-2xl">
-          <ShieldCheck className="w-4 h-4 text-emerald-400" />
-          <span className="text-xs text-gray-300 font-bold">Fair Random Generator</span>
+        <div className="flex items-center gap-3 flex-wrap">
+          <div className="flex items-center gap-2 bg-[#090C1F] border border-emerald-500/30 px-4 py-2 rounded-2xl">
+            <Wallet className="w-4 h-4 text-emerald-400" />
+            <span className="text-xs text-emerald-400 font-black tabular-nums">${walletBalance.toFixed(2)}</span>
+          </div>
+          <div className="flex items-center gap-2 bg-[#090C1F] border border-[#2A3166] px-4 py-2 rounded-2xl">
+            <ShieldCheck className="w-4 h-4 text-emerald-400" />
+            <span className="text-xs text-gray-300 font-bold">Fair Random Generator</span>
+          </div>
         </div>
       </div>
 

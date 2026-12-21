@@ -60,12 +60,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   useEffect(() => {
-    const token = localStorage.getItem('access_token');
-    if (token) {
-      fetchProfile().finally(() => setLoading(false));
-    } else {
+    const init = async () => {
+      const token = localStorage.getItem('access_token');
+      if (token) {
+        await fetchProfile();
+      }
       setLoading(false);
-    }
+    };
+    init();
   }, []);
 
   const login = async (tokens: { access: string; refresh: string }) => {

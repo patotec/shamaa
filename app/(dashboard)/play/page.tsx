@@ -2,9 +2,10 @@
 
 import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
-import { Ticket, RefreshCw, Sparkles, Trophy, Info } from 'lucide-react';
+import { Ticket, RefreshCw, Sparkles, Trophy, Info, Copy, Check } from 'lucide-react';
 import Image from 'next/image';
 import { getActiveDraw, submitTicket } from '@/lib/api/lottery';
+import { useAuth } from '@/hooks/useAuth';
 import { NumberPicker } from '@/components/lottery/NumberPicker';
 import { DrawCountdown } from '@/components/lottery/DrawCountdown';
 import { WinningNumbers } from '@/components/lottery/WinningNumbers';
@@ -12,11 +13,13 @@ import { Button } from '@/components/ui/button';
 import type { LotteryDraw } from '@/types';
 
 export default function PlayPage() {
+  const { profile, refreshProfile } = useAuth();
   const [activeDraw, setActiveDraw] = useState<LotteryDraw | null>(null);
   const [selected, setSelected] = useState<number[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [loadingDraw, setLoadingDraw] = useState(true);
+  const [copiedInvite, setCopiedInvite] = useState(false);
 
   useEffect(() => {
     loadActiveDraw();
@@ -55,13 +58,32 @@ export default function PlayPage() {
     setSubmitting(true);
     try {
       await submitTicket(activeDraw.id, selected);
+      await refreshProfile();
       toast.success('Ticket submitted! Good luck!');
       setSubmitted(true);
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Submission failed';
+    } catch (err: any) {
+      const data = err?.response?.data;
+      const msg =
+        (typeof data?.detail === 'string' && data.detail) ||
+        (Array.isArray(data?.draw) && data.draw[0]) ||
+        (Array.isArray(data?.picked_numbers) && data.picked_numbers[0]) ||
+        (err instanceof Error ? err.message : 'Submission failed');
       toast.error(msg);
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleCopyInvite = async () => {
+    const ref = profile?.username || profile?.id || '';
+    const inviteUrl = `${window.location.origin}/register${ref ? `?ref=${encodeURIComponent(ref)}` : ''}`;
+    try {
+      await navigator.clipboard.writeText(inviteUrl);
+      setCopiedInvite(true);
+      toast.success('Invitation link copied to clipboard!');
+      setTimeout(() => setCopiedInvite(false), 2500);
+    } catch {
+      toast.error('Could not copy link. Please copy the page URL manually.');
     }
   };
 
@@ -89,8 +111,10 @@ export default function PlayPage() {
           <h1 className="text-5xl sm:text-6xl font-black mb-4 tracking-tight leading-[1.1]">A Dream <br/> Chance</h1>
           <p className="text-white/90 text-lg mb-8 font-medium">Participate in the live lottery and make your dreams come true.</p>
           <div className="inline-flex flex-col bg-white/20 backdrop-blur-md rounded-2xl p-4 border border-white/20 shadow-xl">
-            <p className="text-xs font-bold uppercase tracking-wider text-white/80 mb-1">Draw closes in:</p>
-            <DrawCountdown />
+            <p className="text-xs font-bold uppercase tracking-wider text-white/80 mb-1">
+              {activeDraw?.title ? `${activeDraw.title} closes in:` : 'Draw closes in:'}
+            </p>
+            <DrawCountdown targetTime={activeDraw?.scheduled_draw_at} />
           </div>
         </div>
         
@@ -201,8 +225,13 @@ export default function PlayPage() {
           <div className="relative z-10 max-w-[220px]">
             <h3 className="text-3xl font-black text-white mb-3 tracking-tight leading-tight">Invite Your Friends</h3>
             <p className="text-white/90 text-base mb-8 font-medium">Earn income and increase your lottery chances.</p>
-            <Button className="bg-white text-blue-600 hover:bg-white/90 rounded-2xl font-bold shadow-xl h-12 px-6">
-              Get Invitation Link
+            <Button
+              type="button"
+              onClick={handleCopyInvite}
+              className="bg-white text-blue-600 hover:bg-white/90 rounded-2xl font-bold shadow-xl h-12 px-6"
+            >
+              {copiedInvite ? <Check className="w-4 h-4 mr-2" /> : <Copy className="w-4 h-4 mr-2" />}
+              {copiedInvite ? 'Link Copied!' : 'Get Invitation Link'}
             </Button>
           </div>
           

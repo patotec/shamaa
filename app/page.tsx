@@ -16,16 +16,12 @@ import {
 
 export default function LandingPage() {
   const { user } = useAuth();
-  const router = useRouter();
-  const [mounted, setMounted] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [activeTab, setActiveTab] = useState<'all' | 'jackpot' | 'daily'>('all');
   const [contactSubmitted, setContactSubmitted] = useState(false);
   const [contactForm, setContactForm] = useState({ name: '', email: '', message: '' });
 
   useEffect(() => {
-    setMounted(true);
-    
     // Trigger festive confetti on mount
     const duration = 2.5 * 1000;
     const end = Date.now() + duration;

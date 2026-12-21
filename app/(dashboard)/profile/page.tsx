@@ -40,6 +40,7 @@ export default function ProfilePage() {
   const [withdrawAmount, setWithdrawAmount] = useState('20');
   const [depositing, setDepositing] = useState(false);
   const [withdrawing, setWithdrawing] = useState(false);
+  const [showAllTx, setShowAllTx] = useState(false);
 
   const { register, handleSubmit, reset, setValue, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(schema),
@@ -175,9 +176,11 @@ export default function ProfilePage() {
             <span className={`text-xs px-2.5 py-0.5 rounded-full mt-2 inline-block font-bold uppercase tracking-wider ${
               profile?.role === 'admin'
                 ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/30'
+                : profile?.role === 'vendor'
+                ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
                 : 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/30'
             }`}>
-              {profile?.role === 'admin' ? 'Administrator' : 'Player'}
+              {profile?.role === 'admin' ? 'Administrator' : profile?.role === 'vendor' ? 'Vendor' : 'Player'}
             </span>
           </div>
         </div>
@@ -185,10 +188,10 @@ export default function ProfilePage() {
         {/* Balance Display */}
         <div className="bg-[#131628] border border-[#2A3166] rounded-2xl p-5 text-right flex flex-col items-end min-w-[200px]">
           <p className="text-gray-400 text-xs font-semibold uppercase tracking-wider">Wallet Balance</p>
-          <p className="text-3xl font-black text-green-400 mt-1">
-            ${profile?.wallet?.balance_usd || '0.00'}
+          <p className="text-3xl font-black text-green-400 mt-1 tabular-nums">
+            ${parseFloat(profile?.wallet?.balance_usd || '0').toFixed(2)}
           </p>
-          <span className="text-[10px] text-gray-500 mt-1">Available for lottery draws</span>
+          <span className="text-[10px] text-gray-500 mt-1">Available for lottery &amp; games</span>
         </div>
       </div>
 
@@ -344,25 +347,39 @@ export default function ProfilePage() {
             ) : transactions.length === 0 ? (
               <p className="text-center py-4 text-gray-400 text-sm">No activity recorded yet.</p>
             ) : (
-              <div className="divide-y divide-white/5">
-                {transactions.slice(0, 5).map((tx: any) => {
-                  const isPositive = ['deposit', 'win_payout'].includes(tx.transaction_type);
-                  return (
-                    <div key={tx.id} className="py-3 flex items-center justify-between text-sm">
-                      <div className="flex items-center gap-3">
-                        {isPositive ? <ArrowDownCircle className="w-4 h-4 text-green-400" /> : <ArrowUpCircle className="w-4 h-4 text-red-400" />}
-                        <div>
-                          <p className="font-bold text-white capitalize">{tx.transaction_type.replace('_', ' ')}</p>
-                          <p className="text-xs text-gray-500">{new Date(tx.timestamp).toLocaleString()}</p>
+              <>
+                <div className="divide-y divide-white/5">
+                  {(showAllTx ? transactions : transactions.slice(0, 5)).map((tx: any) => {
+                    const amount = parseFloat(tx.amount_usd || '0');
+                    const isPositive = amount >= 0;
+                    return (
+                      <div key={tx.id} className="py-3 flex items-center justify-between text-sm">
+                        <div className="flex items-center gap-3">
+                          {isPositive ? <ArrowDownCircle className="w-4 h-4 text-green-400" /> : <ArrowUpCircle className="w-4 h-4 text-red-400" />}
+                          <div>
+                            <p className="font-bold text-white capitalize">{String(tx.transaction_type || '').replace(/_/g, ' ')}</p>
+                            <p className="text-xs text-gray-500">{new Date(tx.timestamp).toLocaleString()}</p>
+                          </div>
                         </div>
+                        <p className={`font-bold tabular-nums ${isPositive ? 'text-green-400' : 'text-gray-300'}`}>
+                          {isPositive ? '+' : '-'}${Math.abs(amount).toFixed(2)}
+                        </p>
                       </div>
-                      <p className={`font-bold ${isPositive ? 'text-green-400' : 'text-gray-300'}`}>
-                        {isPositive ? '+' : ''}${parseFloat(tx.amount_usd).toFixed(2)}
-                      </p>
-                    </div>
-                  );
-                })}
-              </div>
+                    );
+                  })}
+                </div>
+                {transactions.length > 5 && (
+                  <div className="pt-2 text-center">
+                    <button
+                      type="button"
+                      onClick={() => setShowAllTx((prev) => !prev)}
+                      className="text-xs font-semibold text-yellow-400 hover:text-yellow-300 transition-colors"
+                    >
+                      {showAllTx ? 'Show less' : `View all ${transactions.length} transactions`}
+                    </button>
+                  </div>
+                )}
+              </>
             )}
           </div>
         </div>

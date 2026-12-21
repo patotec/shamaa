@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Ticket, Trophy, Circle as XCircle, Clock, RefreshCw } from 'lucide-react';
 import { getMyTickets } from '@/lib/api/lottery';
+import { useAuth } from '@/hooks/useAuth';
 import { TicketCard } from '@/components/lottery/TicketCard';
 import { Button } from '@/components/ui/button';
 import type { LotteryTicket } from '@/types';
@@ -11,19 +12,28 @@ import type { LotteryTicket } from '@/types';
 type Filter = 'all' | 'pending' | 'won' | 'lost';
 
 export default function MyTicketsPage() {
+  const { profile } = useAuth();
   const [tickets, setTickets] = useState<LotteryTicket[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<Filter>('all');
 
   useEffect(() => {
     loadTickets();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile?.id]);
 
   const loadTickets = async () => {
     setLoading(true);
     try {
       const data = await getMyTickets();
-      setTickets(data);
+      // Keep only the signed-in user's own online tickets (admins receive all tickets from /lottery/tickets/)
+      const mine = profile?.id
+        ? data.filter((t) => {
+            const ownerId = t.profiles?.id ?? t.user_id ?? (t as any).user;
+            return ownerId == null || String(ownerId) === String(profile.id);
+          })
+        : data;
+      setTickets(mine);
     } catch {
       toast.error('Failed to load tickets');
     } finally {
@@ -32,24 +42,26 @@ export default function MyTicketsPage() {
   };
 
   const filtered = tickets.filter((t) => {
-    if (filter === 'pending') return !t.lottery_draws?.winning_numbers;
-    if (filter === 'won') return t.is_winner || (t.matched_count > 0 && !!t.lottery_draws?.winning_numbers);
-    if (filter === 'lost') return !!t.lottery_draws?.winning_numbers && t.matched_count === 0;
+    const draw = t.lottery_draws ?? t.draw_details;
+    const hasResult = Boolean(draw?.winning_numbers?.length);
+    if (filter === 'pending') return !hasResult;
+    if (filter === 'won') return t.is_winner;
+    if (filter === 'lost') return hasResult && !t.is_winner;
     return true;
   });
 
   const stats = {
     total: tickets.length,
-    won: tickets.filter((t) => t.matched_count > 0 && !!t.lottery_draws?.winning_numbers).length,
-    pending: tickets.filter((t) => !t.lottery_draws?.winning_numbers).length,
-    jackpots: tickets.filter((t) => t.is_winner).length,
+    won: tickets.filter((t) => t.is_winner).length,
+    pending: tickets.filter((t) => !(t.lottery_draws ?? t.draw_details)?.winning_numbers?.length).length,
+    jackpots: tickets.filter((t) => t.is_winner && t.matched_count >= 6).length,
   };
 
   const filters: { key: Filter; label: string; icon: React.ElementType; color: string }[] = [
     { key: 'all', label: 'All', icon: Ticket, color: 'text-gray-300' },
     { key: 'pending', label: 'Pending', icon: Clock, color: 'text-yellow-400' },
     { key: 'won', label: 'Winners', icon: Trophy, color: 'text-green-400' },
-    { key: 'lost', label: 'No Match', icon: XCircle, color: 'text-gray-500' },
+    { key: 'lost', label: 'No Prize', icon: XCircle, color: 'text-gray-500' },
   ];
 
   return (
@@ -73,8 +85,8 @@ export default function MyTicketsPage() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
           { label: 'Total Tickets', value: stats.total, color: 'text-white' },
-          { label: 'Jackpots', value: stats.jackpots, color: 'text-yellow-400' },
-          { label: 'Any Match', value: stats.won, color: 'text-green-400' },
+          { label: 'Winners', value: stats.won, color: 'text-green-400' },
+          { label: 'Jackpots (6/6)', value: stats.jackpots, color: 'text-yellow-400' },
           { label: 'Pending', value: stats.pending, color: 'text-yellow-400' },
         ].map(({ label, value, color }) => (
           <div key={label} className="bg-white/5 border border-white/10 rounded-xl p-4">
@@ -107,7 +119,7 @@ export default function MyTicketsPage() {
             <div key={i} className="rounded-2xl border border-white/8 p-5 animate-pulse">
               <div className="h-4 bg-white/10 rounded mb-4 w-2/3" />
               <div className="flex gap-2">
-                {Array.from({ length: 4 }).map((_, j) => (
+                {Array.from({ length: 6 }).map((_, j) => (
                   <div key={j} className="w-8 h-8 rounded-full bg-white/10" />
                 ))}
               </div>

@@ -14,7 +14,7 @@ const games = [
   {
     href: '/games/wheel',
     name: 'Lucky Spin Wheel',
-    description: 'Spin the fortune disc to land on multipliers up to 50.0x instant payout!',
+    description: 'Spin the fortune disc to land on multipliers up to 3.0x instant payout!',
     icon: '🎰',
     color: 'from-[#FFB800]/20 to-amber-600/5 border-[#FFB800]/30',
     iconBg: 'bg-[#FFB800]/20 text-[#FFB800]',
@@ -46,6 +46,15 @@ const games = [
     color: 'from-blue-500/20 to-blue-600/5 border-blue-500/30',
     iconBg: 'bg-blue-500/20 text-blue-400',
     badge: 'Arcade Classic',
+  },
+  {
+    href: '/games/driving',
+    name: 'Road Runner',
+    description: 'Endless 2D highway car runner. Dodge oncoming traffic and beat your personal best!',
+    icon: '🚗',
+    color: 'from-emerald-500/20 to-emerald-600/5 border-emerald-500/30',
+    iconBg: 'bg-emerald-500/20 text-emerald-400',
+    badge: 'Arcade Runner',
   },
 ];
 

@@ -19,12 +19,23 @@ export default function VerifyTicketDetailPage() {
 
   useEffect(() => {
     if (!code) return;
-    setLoading(true);
-    setError(null);
-    verifyTicketByCode(code)
-      .then((data) => setTicket(data))
-      .catch((err) => setError(err?.response?.data?.detail || 'Ticket not found on Shamaa servers.'))
-      .finally(() => setLoading(false));
+    let cancelled = false;
+    const run = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const data = await verifyTicketByCode(code);
+        if (!cancelled) setTicket(data);
+      } catch (err: any) {
+        if (!cancelled) setError(err?.response?.data?.detail || 'Ticket not found on Shamaa servers.');
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+    run();
+    return () => {
+      cancelled = true;
+    };
   }, [code]);
 
   const draw = ticket?.draw_details || ticket?.lottery_draws;
