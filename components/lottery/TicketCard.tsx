@@ -23,6 +23,7 @@ export function TicketCard({ ticket }: TicketCardProps) {
   const matched = ticket.matched_count;
   const isJackpot = isWinner && matched >= 6;
   const formattedWin = formatWinAmount(ticket.win_amount, ticket.currency);
+  const formattedStake = formatWinAmount(ticket.stake_amount, ticket.currency);
 
   const statusConfig = !hasResult
     ? { icon: Clock, label: 'Pending Draw', color: 'text-yellow-400 bg-yellow-500/10 border-yellow-500/20' }
@@ -55,6 +56,7 @@ export function TicketCard({ ticket }: TicketCardProps) {
           <p className="text-xs text-gray-400 mt-0.5 font-mono">
             {ticket.ticket_code || `#${String(ticket.id).padStart(8, '0')}`}
             {draw?.title ? ` · ${draw.title}` : ''}
+            {formattedStake ? ` · Stake: ${formattedStake}` : ''}
           </p>
         </div>
         <div className={cn('flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold shrink-0', color)}>

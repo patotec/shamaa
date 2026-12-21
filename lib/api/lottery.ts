@@ -29,11 +29,13 @@ export async function getCompletedDraws(): Promise<LotteryDraw[]> {
 
 export async function submitTicket(
   drawId: string,
-  pickedNumbers: number[]
+  pickedNumbers: number[],
+  stakeAmount: number = 500
 ): Promise<LotteryTicket> {
   const res = await apiClient.post('/lottery/tickets/', {
     draw: drawId,
     picked_numbers: pickedNumbers,
+    stake_amount: stakeAmount,
   });
   return normalizeTicket(res.data);
 }
