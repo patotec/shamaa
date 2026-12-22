@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { Ticket, ChartBar, Gamepad2, LogOut, Home, Store, User } from 'lucide-react';
+import { Ticket, ChartBar, Gamepad2, LogOut, Home, Store, User, BookOpen } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
@@ -15,6 +15,7 @@ export const navItems = [
   { href: '/results', label: 'Results', icon: ChartBar },
   { href: '/games', label: 'Mini Games', icon: Gamepad2 },
   { href: '/profile', label: 'Profile & Wallet', icon: User },
+  { href: '/how-to-use', label: 'How to Use', icon: BookOpen },
 ];
 
 interface SidebarContentProps {

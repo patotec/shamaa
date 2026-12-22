@@ -167,8 +167,9 @@ export default function LandingPage() {
             <div className="hidden lg:flex items-center gap-8 text-sm font-bold text-gray-300">
               <Link href="#top" className="hover:text-white transition-colors">HOME</Link>
               <Link href="#about" className="hover:text-white transition-colors">ABOUT</Link>
-              <Link href="#how-it-works" className="hover:text-white transition-colors">HOW TO PLAY</Link>
+              <Link href="/how-to-use" className="hover:text-white transition-colors text-[#FFB800]">HOW TO USE</Link>
               <Link href="#winners" className="hover:text-white transition-colors">WINNERS</Link>
+              <Link href="/verify" className="hover:text-white transition-colors">VERIFY TICKET</Link>
               <Link href="#faq" className="hover:text-white transition-colors">FAQ</Link>
               <Link href="#contact" className="hover:text-white transition-colors">CONTACT</Link>
             </div>
@@ -793,7 +794,8 @@ export default function LandingPage() {
             <div className="flex flex-wrap items-center justify-center gap-6 text-xs text-gray-400 font-semibold">
               <Link href="#top" className="hover:text-white transition-colors">HOME</Link>
               <Link href="#about" className="hover:text-white transition-colors">ABOUT</Link>
-              <Link href="#how-it-works" className="hover:text-white transition-colors">HOW TO PLAY</Link>
+              <Link href="/how-to-use" className="hover:text-white transition-colors text-[#FFB800]">HOW TO USE (USERS &amp; VENDORS)</Link>
+              <Link href="/verify" className="hover:text-white transition-colors">VERIFY TICKET</Link>
               <Link href="#winners" className="hover:text-white transition-colors">WINNERS</Link>
               <Link href="#faq" className="hover:text-white transition-colors">FAQ</Link>
               <Link href="#contact" className="hover:text-white transition-colors">CONTACT</Link>

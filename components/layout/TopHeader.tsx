@@ -13,6 +13,8 @@ const QUICK_SEARCH_ITEMS = [
   { label: 'My Tickets', keywords: 'my tickets entries history wins', href: '/my-tickets', category: 'Lottery' },
   { label: 'Draw Results', keywords: 'results winning numbers archive', href: '/results', category: 'Lottery' },
   { label: 'Profile & Wallet', keywords: 'wallet deposit withdraw balance crypto profile', href: '/profile', category: 'Account' },
+  { label: 'How to Use (User & Vendor Guide)', keywords: 'help guide how to use instructions tutorial vendor player', href: '/how-to-use', category: 'Help' },
+  { label: 'Verify Play Ticket', keywords: 'verify qr receipt ticket code check', href: '/verify', category: 'Lottery' },
   { label: 'Mini Games Hub', keywords: 'games casino arcade', href: '/games', category: 'Games' },
   { label: 'Shamaa Aviator', keywords: 'aviator crash plane multiplier', href: '/games/aviator', category: 'Game' },
   { label: 'Lucky Spin Wheel', keywords: 'wheel spin fortune multiplier', href: '/games/wheel', category: 'Game' },
